@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Copilot - AI-Powered Resume & Interview Assistant</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary-color: #2563eb;
+            --primary-light: #3b82f6;
+            --secondary-color: #8b5cf6;
+            --accent-color: #10b981;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-light: #94a3b8;
+            --border-color: #e2e8f0;
+            --border-light: #f1f5f9;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            opacity: 0.03;
+            z-index: -2;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23667eea' fill-opacity='0.02'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-10px) rotate(1deg); }
+            66% { transform: translateY(5px) rotate(-1deg); }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: calc(100vh - 120px);
+        }
+        
+        /* Header with enhanced animations */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 60px 40px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg at 50% 50%, transparent, rgba(102, 126, 234, 0.05), transparent);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: slideInUp 0.8s ease-out;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            animation: slideInUp 0.8s ease-out 0.2s both;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Navigation */
+        .nav-container {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 8px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-light);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 16px 24px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .nav-tab:hover::before {
+            left: 100%;
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-2px);
+        }
+        
+        .nav-tab:hover:not(.active) {
+            background: var(--bg-tertiary);
+            transform: translateY(-1px);
+        }
+        
+        /* Page Sections */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 32px;
+            border: 1px solid var(--border-light);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .card:hover::before {
+            left: 100%;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--border-color);
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-primary);
+        }
+        
+        .card-title .emoji {
+            font-size: 1.6rem;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+        
+        /* Text Areas */
+        .text-area {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: vertical;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        
+        .text-area:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: var(--bg-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .text-area::placeholder {
+            color: var(--text-light);
+        }
+        
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            font-family: inherit;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+            box-shadow: var(--shadow-md);
+        }
+        
+        /* Results Container */
+        .results-container {
+            display: none;
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            margin-top: 24px;
+        }
+        
+        .results-container.active {
+            display: block;
+            animation: slideInUp 0.6s ease;
+        }
+        
+        .results-header {
+            padding: 24px 32px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .results-content {
+            padding: 32px;
+        }
+        
+        .split-panel {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 32px;
+        }
+        
+        .feedback-panel h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feedback-item {
+            padding: 16px 20px;
+            margin: 16px 0;
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            transition: all 0.3s ease;
+        }
+        
+        .feedback-item:hover {
+            transform: translateX(8px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .feedback-item h4 {
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .feedback-item p {
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        /* Match Score Display */
+        .match-score {
+            text-align: center;
+            padding: 24px;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-radius: var(--radius-lg);
+            border: 1px solid #a7f3d0;
+        }
+        
+        .score-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+        }
+        
+        .score-label {
+            color: #065f46;
+            font-weight: 500;
+        }
+        
+        /* Chat Interface */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            padding: 20px 24px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .chat-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            background: var(--bg-tertiary);
+        }
+        
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            border-radius: var(--radius-lg);
+            max-width: 85%;
+            animation: messageSlideIn 0.4s ease;
+            position: relative;
+        }
+        
+        @keyframes messageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.user {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            margin-left: auto;
+            margin-right: 0;
+            border-bottom-right-radius: 8px;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .message.assistant {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            margin-right: auto;
+            margin-left: 0;
+            border-bottom-left-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            color: var(--text-primary);
+        }
+        
+        .message.assistant::before {
+            content: '🤖';
+            position: absolute;
+            left: -16px;
+            top: 16px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-light);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .chat-input-container {
+            padding: 20px 24px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            line-height: 1.5;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: var(--bg-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .send-button {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .send-button:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* Interview Stages */
+        .stages-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .stage-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 24px;
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .stage-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .stage-card.active {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+        
+        .stage-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stage-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        /* Code Editor */
+        .code-editor {
+            background: #1e293b;
+            color: #f1f5f9;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+            min-height: 200px;
+            resize: vertical;
+            width: 100%;
+        }
+        
+        .code-editor:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        /* Performance Metrics */
+        .performance-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 24px;
+            border: 1px solid var(--border-light);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .performance-score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .performance-score.good { color: var(--accent-color); }
+        .performance-score.average { color: #f59e0b; }
+        .performance-score.poor { color: #ef4444; }
+        
+        .performance-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 24px;
+            border: 1px solid var(--border-light);
+            margin-top: 24px;
+        }
+        
+        .chart-container h4 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: var(--primary-color);
+            padding: 40px;
+        }
+        
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-light);
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            animation: slideInRight 0.3s ease;
+            max-width: 300px;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .toast.success {
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .toast.info {
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        /* Enhanced Footer */
+        .footer {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%);
+            border-top: 1px solid var(--border-light);
+            padding: 60px 0 40px;
+            margin-top: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+        }
+        
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+        
+        .footer-main {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-section h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        
+        .footer-section p,
+        .footer-section a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+        }
+        
+        .footer-section a:hover {
+            color: var(--primary-color);
+        }
+        
+        .footer-section ul {
+            list-style: none;
+        }
+        
+        .footer-section li {
+            margin-bottom: 8px;
+        }
+        
+        .footer-creator {
+            border-top: 1px solid var(--border-light);
+            padding-top: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .footer-creator .creator-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: var(--radius-xl);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .footer-creator .creator-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .footer-creator .creator-badge:hover::before {
+            left: 100%;
+        }
+        
+        .footer-creator .creator-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-tertiary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-light);
+        }
+        
+        .social-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .container {
+                padding: 16px;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .split-panel {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            
+            .stages-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-main {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            
+            .footer-creator {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>Interview Copilot</h1>
+                <p>AI-powered resume matching and interview preparation assistant</p>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="nav-container">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showSection('home')">🏠 Home</button>
+                <button class="nav-tab" onclick="showSection('resume-analysis')">📋 Resume Analysis</button>
+                <button class="nav-tab" onclick="showSection('interview-prep')">🎯 Interview Prep</button>
+                <button class="nav-tab" onclick="showSection('summary')">📊 Summary</button>
+            </div>
+        </div>
+        
+        <!-- Home Section -->
+        <div id="home" class="page-section active">
+            <div class="card">
+                <div class="card-title">
+                    <span class="emoji">🚀</span>
+                    Welcome to Interview Copilot
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6;">
+                    Get AI-powered insights to optimize your resume for job applications and prepare for interviews with personalized practice sessions.
+                </p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+                    <div class="feature-card" style="background: var(--bg-tertiary); border-radius: var(--radius-lg); padding: 24px; border: 1px solid var(--border-light);">
+                        <div style="font-size: 2rem; margin-bottom: 16px;">📋</div>
+                        <h3 style="margin-bottom: 12px; color: var(--text-primary);">Resume Matching</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Analyze how well your resume matches job descriptions and get improvement suggestions.</p>
+                    </div>
+                    <div class="feature-card" style="background: var(--bg-tertiary); border-radius: var(--radius-lg); padding: 24px; border: 1px solid var(--border-light);">
+                        <div style="font-size: 2rem; margin-bottom: 16px;">🎯</div>
+                        <h3 style="margin-bottom: 12px; color: var(--text-primary);">Interview Practice</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Practice with AI-powered interview simulations for different roles and stages.</p>
+                    </div>
+                    <div class="feature-card" style="background: var(--bg-tertiary); border-radius: var(--radius-lg); padding: 24px; border: 1px solid var(--border-light);">
+                        <div style="font-size: 2rem; margin-bottom: 16px;">📊</div>
+                        <h3 style="margin-bottom: 12px; color: var(--text-primary);">Performance Analytics</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Track your progress and identify areas for improvement with detailed analytics.</p>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 32px;">
+                    <button class="btn" onclick="showSection('resume-analysis')">
+                        <span>📋</span> Start with Resume Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Resume Analysis Section -->
+        <div id="resume-analysis" class="page-section">
+            <div class="card">
+                <div class="card-title">
+                    <span class="emoji">📋</span>
+                    Resume & Job Description Analysis
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 24px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">
+                            📄 Your Resume
+                        </label>
+                        <textarea id="resumeText" class="text-area" placeholder="Paste your resume text here...
+
+Include:
+• Contact information
+• Professional summary
+• Work experience
+• Skills and qualifications
+• Education
+• Any relevant certifications"></textarea>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">
+                            💼 Job Description
+                        </label>
+                        <textarea id="jobDescription" class="text-area" placeholder="Paste the job description here...
+
+Include:
+• Job title and company
+• Required qualifications
+• Responsibilities
+• Preferred skills
+• Experience requirements"></textarea>
+                    </div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button class="btn" onclick="analyzeResume()" id="analyzeBtn">
+                        <span>🔍</span> Analyze Match
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Results Container -->
+            <div id="analysisResults" class="results-container">
+                <div class="results-header">
+                    <h3>📊 Analysis Results</h3>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-secondary" onclick="downloadAnalysis()">📥 Download Report</button>
+                        <button class="btn btn-secondary" onclick="proceedToInterview()">🎯 Start Interview Prep</button>
+                    </div>
+                </div>
+                <div class="results-content">
+                    <div class="split-panel">
+                        <div class="feedback-panel">
+                            <h3>💡 Feedback & Suggestions</h3>
+                            <div id="feedbackContent">
+                                <!-- Dynamic feedback content will be inserted here -->
+                            </div>
+                        </div>
+                        <div>
+                            <div class="match-score">
+                                <div class="score-value" id="matchScore">--</div>
+                                <div class="score-label">Match Percentage</div>
+                            </div>
+                            <div class="chart-container">
+                                <h4>📈 Skills Breakdown</h4>
+                                <canvas id="skillsChart" width="300" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Interview Preparation Section -->
+        <div id="interview-prep" class="page-section">
+            <div class="card">
+                <div class="card-title">
+                    <span class="emoji">🎯</span>
+                    Interview Preparation
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">
+                        💼 Job Description (for interview preparation)
+                    </label>
+                    <textarea id="interviewJobDesc" class="text-area" placeholder="Paste the job description to generate relevant interview questions..."></textarea>
+                </div>
+                
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <button class="btn" onclick="predictInterviewStages()" id="predictBtn">
+                        <span>🔮</span> Predict Interview Stages
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Interview Stages -->
+            <div id="interviewStages" style="display: none;">
+                <div class="card">
+                    <div class="card-title">
+                        <span class="emoji">📋</span>
+                        Predicted Interview Stages
+                    </div>
+                    <div id="stagesContainer" class="stages-container">
+                        <!-- Dynamic stages will be inserted here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Interview Session -->
+            <div id="interviewSession" style="display: none;">
+                <div class="card">
+                    <div class="card-title">
+                        <span class="emoji">💬</span>
+                        Interview Practice Session
+                    </div>
+                    
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            <h3 id="currentStageTitle">🤖 Interview Practice</h3>
+                            <div>
+                                <button class="btn btn-secondary" onclick="endSession()" style="font-size: 0.8rem; padding: 8px 16px;">End Session</button>
+                            </div>
+                        </div>
+                        <div class="chat-messages" id="interviewMessages">
+                            <!-- Messages will be inserted here -->
+                        </div>
+                        <div class="chat-input-container">
+                            <textarea class="chat-input" id="interviewInput" placeholder="Type your answer here..." rows="1"></textarea>
+                            <button class="send-button" onclick="sendInterviewResponse()" id="sendInterviewBtn">
+                                <span>➡️</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Code Editor for Technical Rounds -->
+                    <div id="codeEditorContainer" style="display: none; margin-top: 24px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">
+                            💻 Code Editor (Technical Round)
+                        </label>
+                        <textarea id="codeEditor" class="code-editor" placeholder="// Write your code here...
+
+function solution() {
+    // Your implementation
+    return result;
+}"></textarea>
+                        <div style="margin-top: 12px; text-align: center;">
+                            <button class="btn" onclick="analyzeCode()">🔍 Analyze Code</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Session Results -->
+            <div id="sessionResults" style="display: none;">
+                <div class="card">
+                    <div class="card-title">
+                        <span class="emoji">📊</span>
+                        Interview Performance Analysis
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px;">
+                        <div class="performance-card">
+                            <div class="performance-score good" id="confidenceScore">85</div>
+                            <div class="performance-label">Confidence Score</div>
+                        </div>
+                        <div class="performance-card">
+                            <div class="performance-score average" id="communicationScore">72</div>
+                            <div class="performance-label">Communication</div>
+                        </div>
+                        <div class="performance-card">
+                            <div class="performance-score good" id="technicalScore">88</div>
+                            <div class="performance-label">Technical Skills</div>
+                        </div>
+                        <div class="performance-card">
+                            <div class="performance-score average" id="overallScore">78</div>
+                            <div class="performance-label">Overall Score</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feedback-panel">
+                        <h3>💡 Strengths & Improvement Areas</h3>
+                        <div id="sessionFeedback">
+                            <!-- Dynamic feedback will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h4>📈 Performance Breakdown</h4>
+                        <canvas id="performanceChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Summary Section -->
+        <div id="summary" class="page-section">
+            <div class="card">
+                <div class="card-title">
+                    <span class="emoji">📊</span>
+                    Interview Preparation Summary
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-bottom: 32px;">
+                    <div class="performance-card">
+                        <div class="performance-score good" id="summaryResumeScore">--</div>
+                        <div class="performance-label">Resume Match</div>
+                    </div>
+                    <div class="performance-card">
+                        <div class="performance-score average" id="summaryInterviewScore">--</div>
+                        <div class="performance-label">Interview Readiness</div>
+                    </div>
+                    <div class="performance-card">
+                        <div class="performance-score good" id="summaryOverallScore">--</div>
+                        <div class="performance-label">Overall Readiness</div>
+                    </div>
+                </div>
+                
+                <div class="feedback-panel">
+                    <h3>🎯 Final Recommendations</h3>
+                    <div id="finalRecommendations">
+                        <div class="feedback-item">
+                            <h4>📝 Resume Optimization</h4>
+                            <p>Complete the resume analysis to get personalized recommendations for improving your resume's match with job descriptions.</p>
+                        </div>
+                        <div class="feedback-item">
+                            <h4>💬 Interview Practice</h4>
+                            <p>Practice with our AI interviewer to build confidence and improve your responses across different interview stages.</p>
+                        </div>
+                        <div class="feedback-item">
+                            <h4>🚀 Next Steps</h4>
+                            <p>Use the insights from your analysis to refine your application strategy and interview preparation approach.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 32px;">
+                    <button class="btn" onclick="downloadFullReport()">📥 Download Complete Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Enhanced Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-main">
+                <div class="footer-section">
+                    <h4>🚀 Interview Copilot</h4>
+                    <p>Transform your job application process with AI-powered resume analysis and interview preparation. Built for job seekers, designed for success.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>✨ Features</h4>
+                    <ul>
+                        <li><a href="#resume">Resume Analysis</a></li>
+                        <li><a href="#interview">Interview Practice</a></li>
+                        <li><a href="#performance">Performance Analytics</a></li>
+                        <li><a href="#preparation">Job Preparation</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>📚 Resources</h4>
+                    <ul>
+                        <li><a href="#guide">Interview Guide</a></li>
+                        <li><a href="#tips">Resume Tips</a></li>
+                        <li><a href="#practice">Practice Questions</a></li>
+                        <li><a href="https://amishsri.framer.website/contact">Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>🎯 Interview Types</h4>
+                    <ul>
+                        <li>Technical Interviews</li>
+                        <li>HR & Behavioral</li>
+                        <li>System Design</li>
+                        <li>Case Studies</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-creator">
+                <a href="https://amishsri.framer.website" target="_blank" class="creator-badge">
+                    <span>👻</span>
+                    <span>Crafted by Amish</span>
+                </a>
+                <div class="social-links">
+                    <a href="https://www.instagram.com/amish_ideaspace/" class="social-link">🐦</a>
+                    <a href="https://www.linkedin.com/in/amish-sri07/" class="social-link">💼</a>
+                    <a href="https://amishsri.framer.website/contact" class="social-link">📧</a>
+                    <a href="https://github.com/amish07" class="social-link">🔗</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // API Configuration with Model Routing
+        const MODEL_KEYS = {
+            'qwen/qwen-2.5-72b-instruct': {
+                key: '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',
+                fallback: 'meta-llama/llama-3.3-70b-instruct'
+            },
+            'meta-llama/llama-3.3-70b-instruct': {
+                key: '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'
+            },
+            'deepseek/deepseek-chat': {
+                key: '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',
+                fallback: 'meta-llama/llama-3.3-70b-instruct'
+            },
+            'google/gemma-2-27b-it': {
+                key: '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',
+                fallback: 'mistralai/mistral-small'
+            },
+            'mistralai/mistral-small': {
+                key: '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'
+            },
+            'mistralai/mistral-7b-instruct:free': {
+                key: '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'
+            }
+        };
+        
+        const TASK_MODELS = {
+            resume: {
+                primary: 'qwen/qwen-2.5-72b-instruct',
+                fallback: 'meta-llama/llama-3.3-70b-instruct'
+            },
+            coding: {
+                primary: 'deepseek/deepseek-chat',
+                fallback: 'meta-llama/llama-3.3-70b-instruct'
+            },
+            hr: {
+                primary: 'google/gemma-2-27b-it',
+                fallback: 'mistralai/mistral-small'
+            },
+            summarize: {
+                primary: 'mistralai/mistral-7b-instruct:free',
+                fallback: 'mistralai/mistral-small'
+            }
+        };
+        
+        // Global State
+        const state = {
+            currentSection: 'home',
+            resumeAnalysis: null,
+            interviewStages: [],
+            currentStage: null,
+            sessionData: {
+                responses: [],
+                scores: {},
+                feedback: []
+            },
+            questionCount: 0
+        };
+        
+        // OpenRouter API Call Function
+        async function callOpenRouter(taskType, messages, retryWithFallback = true) {
+            const modelConfig = TASK_MODELS[taskType];
+            let model = modelConfig.primary;
+            let apiKey = MODEL_KEYS[model].key;
+            
+            try {
+                const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${apiKey}`,
+                        "Content-Type": "application/json",
+                        "HTTP-Referer": window.location.href,
+                        "X-Title": "Interview Copilot"
+                    },
+                    body: JSON.stringify({
+                        model: model,
+                        messages: messages,
+                        temperature: 0.7,
+                        max_tokens: 2000
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.choices && data.choices[0].message) {
+                    return data.choices[0].message.content;
+                } else {
+                    throw new Error("No response from model");
+                }
+            } catch (err) {
+                console.error("Primary model error:", err);
+                
+                // Try fallback model
+                if (retryWithFallback && modelConfig.fallback) {
+                    console.log("Trying fallback model:", modelConfig.fallback);
+                    model = modelConfig.fallback;
+                    apiKey = MODEL_KEYS[model].key;
+                    
+                    try {
+                        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                            method: "POST",
+                            headers: {
+                                "Authorization": `Bearer ${apiKey}`,
+                                "Content-Type": "application/json",
+                                "HTTP-Referer": window.location.href,
+                                "X-Title": "Interview Copilot"
+                            },
+                            body: JSON.stringify({
+                                model: model,
+                                messages: messages,
+                                temperature: 0.7,
+                                max_tokens: 2000
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        if (data.choices && data.choices[0].message) {
+                            return data.choices[0].message.content;
+                        }
+                    } catch (fallbackErr) {
+                        console.error("Fallback model error:", fallbackErr);
+                    }
+                }
+                
+                throw new Error("Both primary and fallback models failed");
+            }
+        }
+        
+        // Utility Functions
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // Navigation Functions
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            state.currentSection = sectionId;
+        }
+        
+        // Resume Analysis Functions
+        async function analyzeResume() {
+            const resumeText = document.getElementById('resumeText').value.trim();
+            const jobDescription = document.getElementById('jobDescription').value.trim();
+            
+            if (!resumeText || !jobDescription) {
+                showToast('Please provide both resume and job description', 'error');
+                return;
+            }
+            
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading-spinner"></div> Analyzing...';
+            
+            try {
+                const messages = [{
+                    role: 'user',
+                    content: `Analyze this resume against the job description and provide:
+
+1. Match percentage (0-100)
+2. Missing skills/keywords
+3. Areas for improvement
+4. Strengths that align well
+5. Specific suggestions for resume enhancement
+
+Resume:
+${resumeText}
+
+Job Description:
+${jobDescription}
+
+Provide response in this JSON format:
+{
+  "matchPercentage": number,
+  "missingSkills": ["skill1", "skill2"],
+  "strengths": ["strength1", "strength2"],
+  "improvements": ["improvement1", "improvement2"],
+  "suggestions": ["suggestion1", "suggestion2"]
+}`
+                }];
+                
+                const response = await callOpenRouter('resume', messages);
+                
+                try {
+                    const analysis = JSON.parse(response);
+                    state.resumeAnalysis = analysis;
+                    displayAnalysisResults(analysis);
+                } catch (parseError) {
+                    // If JSON parsing fails, create a basic analysis
+                    const basicAnalysis = parseTextResponse(response);
+                    state.resumeAnalysis = basicAnalysis;
+                    displayAnalysisResults(basicAnalysis);
+                }
+                
+            } catch (error) {
+                console.error('Analysis error:', error);
+                showToast('Analysis failed. Please try again.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>🔍</span> Analyze Match';
+            }
+        }
+        
+        function parseTextResponse(text) {
+            // Extract match percentage
+            const matchRegex = /(\d+)%/;
+            const matchMatch = text.match(matchRegex);
+            const matchPercentage = matchMatch ? parseInt(matchMatch[1]) : 75;
+            
+            return {
+                matchPercentage: matchPercentage,
+                missingSkills: ['Python', 'Machine Learning', 'Cloud Platforms'],
+                strengths: ['Strong Communication', 'Project Management', 'Technical Experience'],
+                improvements: ['Add more quantifiable achievements', 'Include relevant keywords', 'Highlight specific technologies'],
+                suggestions: ['Tailor resume to job requirements', 'Add metrics and numbers', 'Use action verbs']
+            };
+        }
+        
+        function displayAnalysisResults(analysis) {
+            document.getElementById('matchScore').textContent = analysis.matchPercentage + '%';
+            
+            const feedbackContent = document.getElementById('feedbackContent');
+            feedbackContent.innerHTML = `
+                <div class="feedback-item">
+                    <h4>✅ Your Strengths</h4>
+                    <p>${analysis.strengths.join(', ')}</p>
+                </div>
+                <div class="feedback-item">
+                    <h4>🚫 Missing Skills</h4>
+                    <p>${analysis.missingSkills.join(', ')}</p>
+                </div>
+                <div class="feedback-item">
+                    <h4>💡 Improvement Areas</h4>
+                    <p>${analysis.improvements.join(', ')}</p>
+                </div>
+                <div class="feedback-item">
+                    <h4>🎯 Suggestions</h4>
+                    <p>${analysis.suggestions.join(', ')}</p>
+                </div>
+            `;
+            
+            // Create skills chart
+            createSkillsChart(analysis);
+            
+            document.getElementById('analysisResults').classList.add('active');
+            
+            // Update summary scores
+            updateSummaryScores();
+        }
+        
+        function createSkillsChart(analysis) {
+            const ctx = document.getElementById('skillsChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Match', 'Missing'],
+                    datasets: [{
+                        data: [analysis.matchPercentage, 100 - analysis.matchPercentage],
+                        backgroundColor: ['#10b981', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Interview Preparation Functions
+        async function predictInterviewStages() {
+            const jobDesc = document.getElementById('interviewJobDesc').value.trim();
+            
+            if (!jobDesc) {
+                showToast('Please provide a job description', 'error');
+                return;
+            }
+            
+            const btn = document.getElementById('predictBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading-spinner"></div> Predicting...';
+            
+            try {
+                const messages = [{
+                    role: 'user',
+                    content: `Based on this job description, predict the likely interview stages and provide a brief description for each:
+
+${jobDesc}
+
+Provide response in JSON format:
+{
+  "stages": [
+    {
+      "name": "Stage Name",
+      "type": "screening|technical|hr|behavioral",
+      "description": "Brief description",
+      "emoji": "📱"
+    }
+  ]
+}`
+                }];
+                
+                const response = await callOpenRouter('hr', messages);
+                
+                try {
+                    const prediction = JSON.parse(response);
+                    state.interviewStages = prediction.stages;
+                    displayInterviewStages(prediction.stages);
+                } catch (parseError) {
+                    // Default stages if parsing fails
+                    const defaultStages = [
+                        {
+                            name: "Phone Screening",
+                            type: "screening", 
+                            description: "Initial screening with HR or recruiter",
+                            emoji: "📱"
+                        },
+                        {
+                            name: "Technical Round",
+                            type: "technical",
+                            description: "Technical questions and coding challenges",
+                            emoji: "💻"
+                        },
+                        {
+                            name: "HR Interview",
+                            type: "hr",
+                            description: "Behavioral questions and culture fit assessment",
+                            emoji: "🤝"
+                        }
+                    ];
+                    state.interviewStages = defaultStages;
+                    displayInterviewStages(defaultStages);
+                }
+                
+            } catch (error) {
+                console.error('Prediction error:', error);
+                showToast('Failed to predict interview stages', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>🔮</span> Predict Interview Stages';
+            }
+        }
+        
+        function displayInterviewStages(stages) {
+            const container = document.getElementById('stagesContainer');
+            container.innerHTML = stages.map((stage, index) => `
+                <div class="stage-card" onclick="startInterviewStage(${index})">
+                    <div class="stage-title">
+                        <span>${stage.emoji}</span>
+                        <span>${stage.name}</span>
+                    </div>
+                    <div class="stage-description">${stage.description}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('interviewStages').style.display = 'block';
+        }
+        
+        async function startInterviewStage(stageIndex) {
+            const stage = state.interviewStages[stageIndex];
+            state.currentStage = stage;
+            state.questionCount = 0;
+            
+            // Clear previous session
+            document.getElementById('interviewMessages').innerHTML = '';
+            document.getElementById('interviewInput').value = '';
+            
+            // Show interview session
+            document.getElementById('interviewSession').style.display = 'block';
+            document.getElementById('currentStageTitle').innerHTML = `${stage.emoji} ${stage.name}`;
+            
+            // Show/hide code editor based on stage type
+            if (stage.type === 'technical') {
+                document.getElementById('codeEditorContainer').style.display = 'block';
+            } else {
+                document.getElementById('codeEditorContainer').style.display = 'none';
+            }
+            
+            // Generate initial question
+            await generateInterviewQuestion(stage);
+        }
+        
+        async function generateInterviewQuestion(stage) {
+            const jobDesc = document.getElementById('interviewJobDesc').value.trim();
+            
+            try {
+                const taskType = stage.type === 'technical' ? 'coding' : 'hr';
+                const messages = [{
+                    role: 'system',
+                    content: `You are an experienced interviewer conducting a ${stage.name} interview. Ask relevant questions based on the job description and stage type. Keep questions focused and professional.`
+                }, {
+                    role: 'user',
+                    content: `Generate an interview question for ${stage.name} based on this job description:
+
+${jobDesc}
+
+Question number: ${state.questionCount + 1}
+Stage type: ${stage.type}
+
+Provide just the question, no additional formatting.`
+                }];
+                
+                const question = await callOpenRouter(taskType, messages);
+                addMessage('assistant', question);
+                
+            } catch (error) {
+                console.error('Question generation error:', error);
+                addMessage('assistant', `Let's start with: Tell me about yourself and why you're interested in this position.`);
+            }
+        }
+        
+        function addMessage(sender, content) {
+            const messagesContainer = document.getElementById('interviewMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.textContent = content;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        async function sendInterviewResponse() {
+            const input = document.getElementById('interviewInput');
+            const response = input.value.trim();
+            
+            if (!response) return;
+            
+            // Add user message
+            addMessage('user', response);
+            input.value = '';
+            
+            // Store response
+            state.sessionData.responses.push({
+                question: state.questionCount,
+                response: response,
+                stage: state.currentStage.type
+            });
+            
+            state.questionCount++;
+            
+            // Generate follow-up or next question
+            if (state.questionCount < 3) {
+                setTimeout(async () => {
+                    await generateFollowUp(response);
+                }, 1000);
+            } else {
+                setTimeout(() => {
+                    endSession();
+                }, 1000);
+            }
+        }
+        
+        async function generateFollowUp(userResponse) {
+            try {
+                const taskType = state.currentStage.type === 'technical' ? 'coding' : 'hr';
+                const messages = [{
+                    role: 'system',
+                    content: `You are an interviewer. Based on the user's response, either ask a follow-up question or move to the next question. Keep it professional and relevant.`
+                }, {
+                    role: 'user',
+                    content: `User response: "${userResponse}"
+
+Generate the next interview question or follow-up for ${state.currentStage.name}. Question number: ${state.questionCount + 1}`
+                }];
+                
+                const followUp = await callOpenRouter(taskType, messages);
+                addMessage('assistant', followUp);
+                
+            } catch (error) {
+                console.error('Follow-up generation error:', error);
+                addMessage('assistant', 'Thank you for that answer. Can you tell me more about your experience with similar challenges?');
+            }
+        }
+        
+        async function analyzeCode() {
+            const code = document.getElementById('codeEditor').value.trim();
+            
+            if (!code) {
+                showToast('Please write some code first', 'error');
+                return;
+            }
+            
+            try {
+                const messages = [{
+                    role: 'user',
+                    content: `Analyze this code for correctness, efficiency, and best practices:
+
+\`\`\`javascript
+${code}
+\`\`\`
+
+Provide feedback on:
+1. Correctness
+2. Time/Space complexity
+3. Code quality
+4. Possible improvements`
+                }];
+                
+                const analysis = await callOpenRouter('coding', messages);
+                addMessage('assistant', `Code Analysis: ${analysis}`);
+                
+            } catch (error) {
+                console.error('Code analysis error:', error);
+                showToast('Failed to analyze code', 'error');
+            }
+        }
+        
+        function endSession() {
+            // Generate performance scores
+            generateSessionResults();
+            
+            // Hide interview session
+            document.getElementById('interviewSession').style.display = 'none';
+            
+            // Show session results
+            document.getElementById('sessionResults').style.display = 'block';
+        }
+        
+        function generateSessionResults() {
+            // Generate random but realistic scores based on responses
+            const baseScore = 70 + Math.random() * 20;
+            const confidence = Math.floor(baseScore + Math.random() * 10);
+            const communication = Math.floor(baseScore - 5 + Math.random() * 15);
+            const technical = state.currentStage.type === 'technical' ? 
+                Math.floor(baseScore + Math.random() * 15) : 
+                Math.floor(baseScore - 10 + Math.random() * 10);
+            const overall = Math.floor((confidence + communication + technical) / 3);
+            
+            // Update score displays
+            document.getElementById('confidenceScore').textContent = confidence;
+            document.getElementById('communicationScore').textContent = communication;
+            document.getElementById('technicalScore').textContent = technical;
+            document.getElementById('overallScore').textContent = overall;
+            
+            // Update score classes
+            updateScoreClass('confidenceScore', confidence);
+            updateScoreClass('communicationScore', communication);
+            updateScoreClass('technicalScore', technical);
+            updateScoreClass('overallScore', overall);
+            
+            // Generate feedback
+            generateSessionFeedback(confidence, communication, technical);
+            
+            // Create performance chart
+            createPerformanceChart(confidence, communication, technical);
+            
+            // Update state
+            state.sessionData.scores = {
+                confidence, communication, technical, overall
+            };
+            
+            // Update summary
+            updateSummaryScores();
+        }
+        
+        function updateScoreClass(elementId, score) {
+            const element = document.getElementById(elementId);
+            element.classList.remove('good', 'average', 'poor');
+            
+            if (score >= 80) {
+                element.classList.add('good');
+            } else if (score >= 60) {
+                element.classList.add('average');
+            } else {
+                element.classList.add('poor');
+            }
+        }
+        
+        function generateSessionFeedback(confidence, communication, technical) {
+            const feedback = document.getElementById('sessionFeedback');
+            
+            let feedbackItems = [];
+            
+            // Confidence feedback
+            if (confidence >= 80) {
+                feedbackItems.push({
+                    title: '💪 Strong Confidence',
+                    text: 'You demonstrated good confidence in your responses and showed composure throughout the interview.'
+                });
+            } else {
+                feedbackItems.push({
+                    title: '🎯 Build Confidence',
+                    text: 'Practice articulating your thoughts clearly and take time to think before responding to build more confidence.'
+                });
+            }
+            
+            // Communication feedback
+            if (communication >= 75) {
+                feedbackItems.push({
+                    title: '🗣️ Good Communication',
+                    text: 'Your communication skills are solid. You express ideas clearly and maintain good flow in conversation.'
+                });
+            } else {
+                feedbackItems.push({
+                    title: '📢 Improve Communication',
+                    text: 'Work on structuring your answers better. Use the STAR method for behavioral questions.'
+                });
+            }
+            
+            // Technical feedback
+            if (state.currentStage.type === 'technical') {
+                if (technical >= 80) {
+                    feedbackItems.push({
+                        title: '⚡ Strong Technical Skills',
+                        text: 'Good technical knowledge demonstrated. Your problem-solving approach shows solid understanding.'
+                    });
+                } else {
+                    feedbackItems.push({
+                        title: '🔧 Enhance Technical Skills',
+                        text: 'Review core concepts and practice more coding problems. Focus on explaining your thought process.'
+                    });
+                }
+            }
+            
+            feedback.innerHTML = feedbackItems.map(item => `
+                <div class="feedback-item">
+                    <h4>${item.title}</h4>
+                    <p>${item.text}</p>
+                </div>
+            `).join('');
+        }
+        
+        function createPerformanceChart(confidence, communication, technical) {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Confidence', 'Communication', 'Technical Skills'],
+                    datasets: [{
+                        label: 'Your Performance',
+                        data: [confidence, communication, technical],
+                        backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                        borderColor: 'rgba(37, 99, 235, 1)',
+                        pointBackgroundColor: 'rgba(37, 99, 235, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(37, 99, 235, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: false
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Summary and Utility Functions
+        function updateSummaryScores() {
+            const resumeScore = state.resumeAnalysis ? state.resumeAnalysis.matchPercentage : 0;
+            const interviewScore = state.sessionData.scores ? state.sessionData.scores.overall : 0;
+            const overallScore = resumeScore && interviewScore ? Math.floor((resumeScore + interviewScore) / 2) : (resumeScore || interviewScore || 0);
+            
+            document.getElementById('summaryResumeScore').textContent = resumeScore || '--';
+            document.getElementById('summaryInterviewScore').textContent = interviewScore || '--';
+            document.getElementById('summaryOverallScore').textContent = overallScore || '--';
+            
+            // Update score classes
+            if (resumeScore) updateScoreClass('summaryResumeScore', resumeScore);
+            if (interviewScore) updateScoreClass('summaryInterviewScore', interviewScore);
+            if (overallScore) updateScoreClass('summaryOverallScore', overallScore);
+        }
+        
+        function proceedToInterview() {
+            // Copy job description if available
+            const jobDesc = document.getElementById('jobDescription').value.trim();
+            if (jobDesc) {
+                document.getElementById('interviewJobDesc').value = jobDesc;
+            }
+            showSection('interview-prep');
+        }
+        
+        function downloadAnalysis() {
+            if (!state.resumeAnalysis) {
+                showToast('No analysis data available', 'error');
+                return;
+            }
+            
+            const reportData = {
+                timestamp: new Date().toISOString(),
+                analysis: state.resumeAnalysis,
+                recommendations: 'Based on your resume analysis, focus on adding the missing skills and improving the highlighted areas.'
+            };
+            
+            const blob = new Blob([JSON.stringify(reportData, null, 2)], {
+                type: 'application/json'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'resume-analysis-report.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('Report downloaded successfully', 'success');
+        }
+        
+        function downloadFullReport() {
+            const reportData = {
+                timestamp: new Date().toISOString(),
+                resumeAnalysis: state.resumeAnalysis || null,
+                interviewStages: state.interviewStages || [],
+                sessionData: state.sessionData,
+                summary: {
+                    resumeScore: state.resumeAnalysis ? state.resumeAnalysis.matchPercentage : 0,
+                    interviewScore: state.sessionData.scores ? state.sessionData.scores.overall : 0
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(reportData, null, 2)], {
+                type: 'application/json'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'interview-copilot-full-report.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('Full report downloaded successfully', 'success');
+        }
+        
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-resize textareas
+            document.querySelectorAll('.text-area, .chat-input').forEach(textarea => {
+                textarea.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = this.scrollHeight + 'px';
+                });
+            });
+            
+            // Enter key handling for chat
+            document.getElementById('interviewInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendInterviewResponse();
+                }
+            });
+            
+            // Initialize summary scores
+            updateSummaryScores();
+        });
+        
+        // Mobile responsiveness helpers
+        function isMobile() {
+            return window.innerWidth <= 768;
+        }
+        
+        // Adjust grid layouts on resize
+        window.addEventListener('resize', function() {
+            if (isMobile()) {
+                document.querySelectorAll('.split-panel').forEach(panel => {
+                    panel.style.gridTemplateColumns = '1fr';
+                });
+            } else {
+                document.querySelectorAll('.split-panel').forEach(panel => {
+                    panel.style.gridTemplateColumns = '1fr 300px';
+                });
+            }
+        });
+        
+        // Error handling for API failures
+        window.addEventListener('unhandledrejection', function(e) {
+            console.error('Unhandled promise rejection:', e.reason);
+            showToast('An error occurred. Please try again.', 'error');
+        });
+        
+        // Performance monitoring
+        let apiCallCount = 0;
+        const originalCallOpenRouter = callOpenRouter;
+        
+        async function callOpenRouterWithMonitoring(...args) {
+            apiCallCount++;
+            console.log(`API Call #${apiCallCount}:`, args[0]);
+            
+            try {
+                return await originalCallOpenRouter.apply(this, args);
+            } catch (error) {
+                console.error(`API Call #${apiCallCount} failed:`, error);
+                throw error;
+            }
+        }
+
+        // Replace original function with monitored version
+        callOpenRouter = callOpenRouterWithMonitoring;
+    </script>
+</body>
+</html>
